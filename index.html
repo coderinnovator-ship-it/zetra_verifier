@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zetra Verifier</title>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4ff;
+  padding: 20px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>🔒 Zetra Verifier</h2>
+
+  <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx" />
+  <input type="text" id="name" placeholder="Your Name" />
+  <input type="email" id="email" placeholder="Email" />
+  <input type="text" id="title" placeholder="Work Title" />
+
+  <button onclick="generate()">Generate Certificate</button>
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+async function generate() {
+  const file = document.getElementById("fileInput").files[0];
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const title = document.getElementById("title").value;
+
+  if (!file || !name || !email || !title) {
+    alert("Fill all fields");
+    return;
+  }
+
+  const certId = "ZV-" + Date.now().toString(36).toUpperCase();
+  const doc = new jsPDF({ orientation: "landscape" });
+
+  doc.setFontSize(26);
+  doc.text("CERTIFICATE OF OWNERSHIP", 148, 30, { align: "center" });
+
+  doc.setFontSize(12);
+  doc.text(`Certificate ID: ${certId}`, 148, 45, { align: "center" });
+
+  doc.text("Owner:", 40, 70);
+  doc.text(name, 80, 70);
+
+  doc.text("Email:", 40, 85);
+  doc.text(email, 80, 85);
+
+  doc.text("Work Title:", 40, 100);
+  doc.text(title, 80, 100);
+
+  doc.text("Date:", 40, 115);
+  doc.text(new Date().toLocaleString(), 80, 115);
+
+  // IMAGE PREVIEW (ONLY IF IMAGE)
+  if (file.type.startsWith("image/")) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      doc.text("Work Preview:", 40, 140);
+      doc.addImage(e.target.result, "PNG", 40, 145, 100, 60);
+      doc.save(`Zetra_Certificate_${certId}.pdf`);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    doc.text("Work Fingerprint:", 40, 140);
+    doc.text(`File: ${file.name}`, 40, 150);
+    doc.text(`Type: ${file.type || "Unknown"}`, 40, 160);
+    doc.save(`Zetra_Certificate_${certId}.pdf`);
+  }
+}
+</script>
+</body>
+</html>
